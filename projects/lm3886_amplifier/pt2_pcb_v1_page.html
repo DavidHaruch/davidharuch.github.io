@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<title>David J. Haruch | LM3886 Linear Amplifier Pt 2: PCB Version #1</title>
+	<link href="../../styles.css" rel="stylesheet">
+		<script async src="https://www.googletagmanager.com/gtag/js?id=G-XWBF30N880"></script>
+	<script>
+	  window.dataLayer = window.dataLayer || [];
+	  function gtag(){dataLayer.push(arguments);}
+	  gtag('js', new Date());
+
+	  gtag('config', 'G-XWBF30N880');
+	</script>
+</head>
+
+<style type="text/css">
+	.img_border {
+		border: solid;
+		vertical-align: top;
+		margin: 10px;
+	}
+</style>
+
+<body>
+	<header>
+		<h1>David J. Haruch</h1>
+		<a href="https://davidharuch.github.io">Back to homepage</a>
+	</header>
+
+	<main>
+		<h2>LM3886 Linear Amplifier Pt 2: PCB Version #1</h2>
+		<h4>Updated 11-27-2026</h4>
+    
+			<p>A voltage to current (transconductance) linear amplifier for driving resistive and inductive loads is designed, fabricated, and tested. This amplifier is useful for driving voice coils, reluctance actuators, shakers, etc... at high bandwidth and high power at lower cost than COTS options (even used on Ebay). This project was multi-domain requiring work in dynamics/servo control, thermal design, mechanical design, and electrical design/layout.</p>
+
+			<img src="2026-11-26 pcb v1 testing results\camera_photos\IMG_9194.jpg" width="53%">
+			<img src="2026-11-26 pcb v1 testing results\camera_photos\IMG_9195.jpg" width="45%">
+
+			<p>This article is a follow-up to <a href="../lm3886_amplifier/pt1_breadboard_page.html">initial breadboard testing</a></p>
+
+			<p>Performance is as-expected and meets the original design goals. Small-signal bandwidth >50kHz and ~30W allowable amplifier dissipation are achieved.</p>
+
+		<h3>Control Loop Testing</h3>
+
+			<p>A block diagram of the control loop is shown below and annotated graphically on the PCB</p>
+				<img src="2026-11-26 pcb v1 testing results\control sys\lm3886_current_loop_block_diagram.png" width="65%">
+				<img src="2026-11-26 pcb v1 testing results\control sys\lm3886_pcb_annotated.jpg" width="25%">
+
+			<p>Many parts of the control loop are measured separately: the plant (a CCA coil), current sense feedback, controller PI filter, LM3886 stage</p>
+			   	<img src="2026-11-26 pcb v1 testing results\control sys\pi bode11_25_20260_bode_vs_sim.png"  width="45%">
+		   	   	<img src="2026-11-26 pcb v1 testing results\control sys\cuurfb bode 11_26_20260_bode_vs_sim.png" width="45%">
+		   	   	<br>
+		   	   	<br>
+			   	<img src="2026-11-26 pcb v1 testing results\control sys\lm3886 stage bode 11_26_20260_bode.png" width="45%">
+			   	<img src="2026-11-26 pcb v1 testing results\control sys\cca coi pl bode 11_26_20260_plant_vs_rl.png" width="45%">
+
+		   	<p>The LM3886 stage is expected to have gain of 23.9dB (15.7x) set by the resistors and a -3dB point of ~130-510kHz as datasheet GBW is min 2MHz typ 8MHz. It seems like I got a lucky chip :-) as -3dB point is ~1MHz. In the measurement around 85kHz there is a blip that I expect is a result of the stepped sine method of bode measurement on my oscilloscope, not true response</p>
+
+		   	<p>The 0.1 ohm shunt resistor is read differentially by OPA192 as current sensor (1V/A). The design gain is 10x (20dB) and the -3dB point is measured at ~630kHz. The gain appears relatively accurate because 0.05% resistors were used. Therefore below ~500kHz this is a reasonably accurate measurement of the current.</p>
+
+	   		<p>The controller filter has some error vs simulation perhaps from tolerances of the resistor and capacitors used</p>
+
+	   		<p>Combining the above plots allows calculation of open and close loop transfer functions. Then we measure close loop and compare. The OLTF agreement is good between 5kHz and 30kHz which is the important for stable servo control in this case. The agreement in CLTF is also good up to 0.3MHz. Therefore in the future, if provided a coil/plant bode measurement or datasheet values, the needed controller filter resistors/capacitors can be selected</p>
+
+	   		<p><b>Overall, the performance is good and stable servo control is achieved. Phase margin is 47deg, peak of sensitivity is below 6dB, and the crossover (0dB) frequency exceeds ~70kHz</b></p>
+
+				<img src="2026-11-26 pcb v1 testing results\control sys\current_loop_cltf.png" width="45%">
+				<img src="2026-11-26 pcb v1 testing results\control sys\current_loop_oltf.png" width="45%">
+			<!-- <img src="2026-11-26 pcb v1 testing results\control sys\current_loop_sens.png" width="45%"> -->
+
+			
+			
+		<h3>Thermal Testing</h3>
+
+			<p>Linear amplifiers are (well) known for getting quite warm. Therefore a large extruded AL 6063 heatsink is incorporated into the design. Wakefield Thermal Catalog #19155 cut into a 100mm (~4") section. The catalog Rth expected for 3" is 1.57C/W. I expected higher Rth than this because heat source is one sided and there is some finite contact thermal resistance</p>
+
+			<p>Two 10kΩ NTC temperature sensors were incorporated during the PCB design, one on the PCB and another screwed to the heatsink</p>
+
+			<img src="2026-11-26 pcb v1 testing results\thermal\heatsink datasheet page.png" width="38%">
+			<img src="2026-11-26 pcb v1 testing results\camera_photos\IMG_9192.jpg" width="25%">
+			<img src="2026-11-26 pcb v1 testing results\camera_photos\IMG_9193.jpg" width="25%">
+
+			<p>The LM3886 and heatsink thermistor were mounted using "Artic MX6" thermal compound and ~1Nm mounting torque. The heatsink and LM3886 were lapped flat and 2000 grit polished on a granite plate to improve the contact thermal resistance</p>
+
+			<p>The amplifier was used to push 100Hz 2.48A pk2pk through the CCA coil load which resulted in 14.29V pk2pk and phase angle 52.1deg. The power supply rails were set to ±30.2V. Including 50mA Iq current, the amp chip power dissipation is computed on the LM3886 as <b>24.2W</b></p>
+
+			<p>The cooling condition was *natural convection* (still ~23-24C air) with fins facing upward (to ceiling)</p>
+
+			<p>The voltage vs time recording and NTC curve calcuations were completed on a Labjack T7 DAQ box using its 16bit ADCs and a python code</p>
+
+			<img src="2026-11-26 pcb v1 testing results\thermal\thermistor_log_2026_11_27_articmx6_temp.png" width="70%">
+
+			<p>From the temperature vs time curve the natural convection Rth for heatsink and paste is 2.05C/W. Assuming ~2C/W resistance of the LM3886TF isolated tab package, the overall resistance is 4.05C/W. Considering LM3886 Tmax = 150C (dT 125C) from datasheet, this amplifier may support ~30.9W of dissipation in this configuration. The thermal time constant of the heatsink is long and should filter transient high power conditions</p>
+
+			<p>The board sensor gets relatively warm ~50C, but overall not concerning. The heating of the board is likely not good for current shunt metrology drift though. Perhaps the board thermistor reading could be used to compensate for drift in the current sensing</p>
+
+			<p>Significant improvement in power capacity could be achieved using active cooling (fans, water block).</p>
+
+			Thank you for reading. Please email me if you are interested in a PCB, complete amplifier, etc.. for your experiments or work
+
+	</main>
+</body>
+
+</html>
